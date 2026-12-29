@@ -112,6 +112,13 @@ a.back{color:var(--lime);font-size:13px;font-weight:700;text-decoration:none;cur
 .next{display:flex;gap:10px;align-items:flex-start;background:color-mix(in srgb,var(--g2) 14%,#fff);border:1.5px solid var(--g2);border-radius:14px;padding:12px 14px;margin-bottom:14px;font-weight:700;font-size:15px}
 .next .ic{width:20px;height:20px;color:var(--g2);margin-top:1px}.next small{display:block;font-weight:500;color:var(--mut);font-size:13px;margin-top:2px}
 .how{display:flex;gap:6px;margin:0 0 14px;font-size:12px;font-weight:700;color:var(--mut)}.how span{flex:1;background:#fff;border:1.5px solid var(--line);border-radius:10px;padding:8px;text-align:center;line-height:1.3}.how b{display:block;color:var(--g2);font-size:13px}
+
+.intr{max-width:430px;margin:0 auto;padding:22px 20px 34px;background:var(--card);border-top:2px solid var(--line)}
+.intr h3{font-size:18px;font-weight:900;margin:0 0 4px}.intr p{color:var(--mut);font-size:14px;margin:0 0 12px}
+.ichips{display:flex;gap:8px;margin-bottom:10px}.ichips button{flex:1;padding:13px;border-radius:12px;border:2px solid var(--line);background:#fff;font:inherit;font-weight:800;color:var(--ink);cursor:pointer}
+.ichips button.on{border-color:var(--g);background:var(--lime)}
+.intr input{width:100%;margin:0}.ibtn{display:block;width:100%;padding:14px;border:0;border-radius:12px;background:var(--g);color:#fff;font:inherit;font-weight:900;font-size:16px;margin-top:10px;cursor:pointer}
+.intr small{display:block;margin-top:10px;font-size:12px;color:var(--mut)}.intr small a{color:var(--g);text-decoration:underline}
 </style>
 </head>
 <body>
@@ -180,7 +187,28 @@ const cloud=(()=>{
    setInterval(()=>{if(S&&S.cloudId&&!S.guest&&document.getElementById("share"))cloud.sync().then(ch=>{if(ch){toast("Μπήκε νέος παίχτης");match()}})},12000)}};
 })();
 const mlink=s=>s.code?location.origin+location.pathname+"?m="+s.code:"foorboss.com/m/"+s.id;
-const $=h=>{document.getElementById("app").innerHTML=h};
+
+/* ---- ενδιαφέρον: άθλημα + προαιρετικό email ---- */
+const INTR_BOX=`<section class="intr" id="intr"><h3>Τι σε ενδιαφέρει;</h3><p>Πες μας ποιο άθλημα θες και θα σε ενημερώσουμε σαν είμαστε έτοιμοι.</p><div class="ichips"><button type="button" data-is="basket">Μπάσκετ</button><button type="button" data-is="futsal">Futsal</button></div><input id="iem" type="email" inputmode="email" autocomplete="email" placeholder="Το email σου (προαιρετικό)" maxlength="200"><button type="button" class="ibtn" id="igo">Ενδιαφέρομαι</button><small>Το email είναι προαιρετικό. Το χρησιμοποιούμε μόνο για να σε ενημερώσουμε για το foorBOSS και το basketBOSS. Δες την <a href="../privacy.html">πολιτική απορρήτου</a>.</small></section>`;
+const intrSel=new Set(),intrDone=()=>localStorage.getItem("foorboss_interest")==="1";
+const intrQ=()=>{try{return JSON.parse(localStorage.getItem("foorboss_interest_q")||"[]")}catch(e){return[]}};
+async function intrSend(item){if(!(CLOUD.url&&CLOUD.key))return false;
+ try{const r=await fetch(CLOUD.url+"/rest/v1/interests",{method:"POST",headers:{apikey:CLOUD.key,Authorization:"Bearer "+CLOUD.key,"Content-Type":"application/json",Prefer:"return=minimal"},body:JSON.stringify(item)});return r.ok}catch(e){return false}}
+async function intrFlush(){const q=intrQ();if(!q.length||!(CLOUD.url&&CLOUD.key))return;const rest=[];for(const it of q){if(!(await intrSend(it)))rest.push(it)}localStorage.setItem("foorboss_interest_q",JSON.stringify(rest))}
+function intrBind(){const box=document.getElementById("intr");if(!box)return;
+ if(intrDone()){box.innerHTML='<h3>Ευχαριστούμε!</h3><p>Σε ενημερώνουμε σαν είμαστε έτοιμοι.</p>';return}
+ const em=box.querySelector("#iem"),keep=window.__iem||"";em.value=keep;em.oninput=()=>window.__iem=em.value;
+ box.querySelectorAll("[data-is]").forEach(b=>{b.classList.toggle("on",intrSel.has(b.dataset.is));b.onclick=()=>{const k=b.dataset.is;intrSel.has(k)?intrSel.delete(k):intrSel.add(k);b.classList.toggle("on")}});
+ box.querySelector("#igo").onclick=async()=>{
+  const email=em.value.trim();
+  if(!intrSel.size)return toast("Διάλεξε μπάσκετ ή futsal");
+  if(email&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email))return toast("Το email δεν φαίνεται σωστό");
+  const item={sports:[...intrSel],email:email||null,source:"futsal-app"};
+  if(!(await intrSend(item))){localStorage.setItem("foorboss_interest_q",JSON.stringify([...intrQ(),item]))}
+  localStorage.setItem("foorboss_interest","1");window.__iem="";intrBind()}}
+intrFlush();
+
+const $=h=>{document.getElementById("app").innerHTML=h+INTR_BOX;intrBind()};
 const toast=(m,ic)=>{const t=document.getElementById("toast");t.textContent=m;if(ic)t.insertAdjacentHTML("afterbegin",I(ic)+" ");t.classList.add("on");setTimeout(()=>t.classList.remove("on"),2400)};
 const SCENE={"futsal": "<svg class=\"scn\" viewBox=\"0 0 200 100\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\">\n<path d=\"M8 86H196\"/>\n<g opacity=\"0\"><animate attributeName=\"opacity\" dur=\"2.6s\" repeatCount=\"indefinite\" values=\"0;1;1;0\" keyTimes=\"0;.06;.88;1\"/>\n<animateMotion dur=\"2.6s\" repeatCount=\"indefinite\" path=\"M25 78H166\" calcMode=\"spline\" keyTimes=\"0;.7;1\" keyPoints=\"0;1;1\" keySplines=\".15 .6 .3 1;0 0 1 1\"/>\n<g><animateTransform attributeName=\"transform\" type=\"rotate\" dur=\"2.6s\" repeatCount=\"indefinite\" values=\"0;1010;1010\" keyTimes=\"0;.7;1\" calcMode=\"spline\" keySplines=\".15 .6 .3 1;0 0 1 1\"/><g transform=\"translate(-8 -8) scale(.6667)\"><circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M12 7.5 16.3 10.6 14.6 15.6 9.4 15.6 7.7 10.6Z\"/><path d=\"M12 7.5V2M16.3 10.6l5.2-1.7M14.6 15.6l3.3 4.5M9.4 15.6l-3.3 4.5M7.7 10.6 2.5 8.9\"/></g></g></g>\n<g><animateTransform attributeName=\"transform\" type=\"translate\" dur=\"2.6s\" repeatCount=\"indefinite\" values=\"0 0;0 0;3 0;-1 0;0 0;0 0\" keyTimes=\"0;.68;.73;.78;.84;1\"/>\n<path d=\"M150 86V42H182L194 86\" stroke-width=\"1.5\"/>\n<path d=\"M150 53H185M150 64H188M150 75H191M160 42V86M170 42V86M180 42V86\" opacity=\".45\"/></g>\n</svg>", "basket": "<svg class=\"scn\" viewBox=\"0 0 200 116\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\">\n<path d=\"M28 104Q92 -14 166 36\" stroke-dasharray=\"2 4\" opacity=\".35\"/>\n<path d=\"M186 14V58M178 46H186\" stroke-width=\"1.5\"/>\n<g opacity=\"0\"><animate attributeName=\"opacity\" dur=\"2.4s\" repeatCount=\"indefinite\" values=\"0;1;1;0\" keyTimes=\"0;.05;.9;1\"/>\n<animateMotion dur=\"2.4s\" repeatCount=\"indefinite\" path=\"M28 104Q92 -14 166 36L166 72\" calcMode=\"spline\" keyTimes=\"0;.66;.82;1\" keyPoints=\"0;.84;1;1\" keySplines=\".35 .1 .55 1;.5 0 1 1;0 0 1 1\"/>\n<g><animateTransform attributeName=\"transform\" type=\"rotate\" dur=\"2.4s\" repeatCount=\"indefinite\" values=\"0;-420;-470;-470\" keyTimes=\"0;.66;.82;1\" calcMode=\"spline\" keySplines=\".35 .1 .55 1;.5 0 1 1;0 0 1 1\"/><g transform=\"translate(-8 -8) scale(.6667)\"><circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M12 2v20M2 12h20M4.9 4.9C7 7 7.6 9.4 7.6 12s-.6 5-2.7 7.1M19.1 4.9C17 7 16.4 9.4 16.4 12s.6 5 2.7 7.1\"/></g></g></g>\n<g><animateTransform attributeName=\"transform\" type=\"translate\" dur=\"2.4s\" repeatCount=\"indefinite\" values=\"0 0;0 0;0 2;0 0;0 0\" keyTimes=\"0;.72;.77;.84;1\"/>\n<path d=\"M156 46L160 66M176 46L172 66M160 66H172M156 46L172 66M176 46L160 66M158 56H174\" opacity=\".5\"/></g>\n<path d=\"M154 46H178\" stroke-width=\"1.5\"/>\n</svg>"};
 const busy=(msg,fn,ms=2300)=>{const d=document.createElement("div");d.className="load";d.setAttribute("role","status");d.setAttribute("aria-live","polite");

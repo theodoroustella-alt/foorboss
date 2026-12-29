@@ -147,3 +147,20 @@ language sql security definer set search_path = public as $$
 $$;
 
 grant execute on function public.create_match, public.join_match, public.match_by_code to authenticated;
+
+-- =====================================================================
+-- 6. Ενδιαφέρον (μπάσκετ / futsal + προαιρετικό email)
+--    Όποιος έχει το δημόσιο κλειδί μπορεί ΜΟΝΟ να γράψει. Κανείς δεν διαβάζει από τον browser.
+--    Τα email τα βλέπεις εσύ στο Supabase: Table Editor → interests.
+-- =====================================================================
+create table if not exists public.interests (
+  id uuid primary key default gen_random_uuid(),
+  sports text[] not null check (cardinality(sports) between 1 and 2 and sports <@ array['futsal','basket']),
+  email text check (email is null or (length(email) <= 200 and email ~* '^[^@[:space:]]+@[^@[:space:]]+\.[^@[:space:]]+$')),
+  source text check (source is null or length(source) <= 30),
+  created_at timestamptz not null default now()
+);
+alter table public.interests enable row level security;
+drop policy if exists interests_insert on public.interests;
+create policy interests_insert on public.interests for insert to anon, authenticated with check (true);
+grant insert on public.interests to anon, authenticated;
