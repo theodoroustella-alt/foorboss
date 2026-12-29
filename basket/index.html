@@ -137,8 +137,50 @@ const FAKE=["Περτιτζιής Μιτσοστόμος","Περτίκα μου
 const load=k=>{try{return JSON.parse(localStorage.getItem(k)||"null")}catch(e){return null}};
 const store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 let P=load("foorboss_basket_me"),S=load("foorboss_basket");
-const save=()=>store("foorboss_basket",S),saveP=()=>store("foorboss_basket_me",P);
+const save=()=>store("foorboss_basket",S),saveP=()=>{store("foorboss_basket_me",P);cloud.profile()};
 const TB='<div class="tb"><b>Δοκιμαστική έκδοση.</b> Όλα εδώ είναι παραδείγματα (Example): δεν γίνεται πραγματική κράτηση ή πληρωμή και τα δεδομένα σου δεν στέλνονται πουθενά. Πάτα ό,τι θέλεις.</div>';
+/* ---- cloud (Supabase): προαιρετικό. Αν λείπουν τα κλειδιά, η εφαρμογή δουλεύει όπως πριν ---- */
+const CLOUD={url:"",key:""}; /* συμπληρώνονται μετά τη δημιουργία του Supabase project */
+const cloud=(()=>{
+ const K="foorboss_cloud",ok=()=>!!(CLOUD.url&&CLOUD.key);let ses=load(K);
+ const req=async(path,body,tok,extra,method)=>{const r=await fetch(CLOUD.url+path,{method:method||(body?"POST":"GET"),
+  headers:{apikey:CLOUD.key,"Content-Type":"application/json",Authorization:"Bearer "+(tok||CLOUD.key),...(extra||{})},body:body?JSON.stringify(body):undefined});
+  if(!r.ok)throw new Error(path+" "+r.status);const t=await r.text();return t?JSON.parse(t):null};
+ const keep=j=>{ses={tok:j.access_token,refresh:j.refresh_token,exp:j.expires_at||(Date.now()/1000+3000),uid:j.user.id};store(K,ses);return ses};
+ const auth=async()=>{
+  if(ses&&ses.exp>Date.now()/1000+60)return ses;
+  if(ses&&ses.refresh){try{return keep(await req("/auth/v1/token?grant_type=refresh_token",{refresh_token:ses.refresh}))}catch(e){}}
+  return keep(await req("/auth/v1/signup",{}))};
+ const rpc=async(fn,args)=>{const s=await auth();return req("/rest/v1/rpc/"+fn,args,s.tok)};
+ const prof=async(name,level)=>{const s=await auth();
+  await req("/rest/v1/profiles?on_conflict=id",{id:s.uid,name:String(name).slice(0,40),level:level||"fun"},s.tok,{Prefer:"resolution=merge-duplicates"})};
+ const safe=fn=>(...a)=>{if(!ok())return Promise.resolve(null);return fn(...a).catch(e=>{console.warn("cloud",e.message);return null})};
+ return{
+  on:ok,
+  profile:safe(async()=>{if(P&&P.name)await prof(P.name,P.levels&&P.levels[cur()])}),
+  createMatch:safe(async m=>{await prof(P.name,P.levels&&P.levels[cur()]);
+   const row=await rpc("create_match",{p_sport:m.sport||cur(),p_venue_name:m.venue.name,p_venue_area:m.venue.area,
+    p_starts_at:new Date(m.day+"T"+m.time).toISOString(),p_capacity:m.cap,p_price_total:m.venue.price,p_mode:m.mode==="level"?"level":"fun",p_is_open:!!m.open});
+   if(row&&row.code){m.code=row.code;m.cloudId=row.id;save()}return row}),
+  join:safe(async(code,name,level)=>{await prof(name,level);return rpc("join_match",{p_code:code})}),
+  leave:safe(async mid=>{const s=await auth();await req("/rest/v1/match_players?match_id=eq."+mid+"&player_id=eq."+s.uid,null,s.tok,null,"DELETE")}),
+  sync:safe(async()=>{if(!S||!S.cloudId)return false;const s=await auth();
+   const rows=await req("/rest/v1/match_players?match_id=eq."+S.cloudId+"&select=waiting,profiles(name)",null,s.tok);let ch=false;
+   for(const r of rows||[]){const n=r.profiles&&r.profiles.name;if(!n||r.waiting)continue;
+    if(!S.players.some(p=>p.name===n)){S.players.push({name:n,paid:false});ch=true}}
+   if(ch)save();return ch}),
+  openInvite:safe(async code=>{const rows=await rpc("match_by_code",{p_code:code});const m=rows&&rows[0];
+   if(!m){toast("Το link δεν δουλεύει πια");return home()}
+   const d=new Date(m.starts_at),pad=x=>String(x).padStart(2,"0");
+   S={me:m.host_name,guest:true,sport:m.sport,venue:{name:m.venue_name,area:m.venue_area||"",price:+m.price_total},
+    day:d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate()),time:pad(d.getHours())+":"+pad(d.getMinutes()),cap:m.capacity,
+    players:Array.from({length:m.players},()=>({name:"•",paid:false})),wait:[],id:code,code,cloudId:m.id,mode:m.mode,open:false,venueOk:true};
+   invite("land")}),
+  boot:()=>{if(!ok())return;const c=new URLSearchParams(location.search).get("m");
+   if(c){cloud.openInvite(c)}
+   setInterval(()=>{if(S&&S.cloudId&&!S.guest&&document.getElementById("share"))cloud.sync().then(ch=>{if(ch){toast("Μπήκε νέος παίχτης");match()}})},12000)}};
+})();
+const mlink=s=>s.code?location.origin+location.pathname+"?m="+s.code:"foorboss.com/m/"+s.id;
 const $=h=>{document.getElementById("app").innerHTML=TB+h};
 const toast=(m,ic)=>{const t=document.getElementById("toast");t.textContent=m;if(ic)t.insertAdjacentHTML("afterbegin",I(ic)+" ");t.classList.add("on");setTimeout(()=>t.classList.remove("on"),2400)};
 const SCENE={"futsal": "<svg class=\"scn\" viewBox=\"0 0 200 100\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\">\n<path d=\"M8 86H196\"/>\n<g opacity=\"0\"><animate attributeName=\"opacity\" dur=\"2.6s\" repeatCount=\"indefinite\" values=\"0;1;1;0\" keyTimes=\"0;.06;.88;1\"/>\n<animateMotion dur=\"2.6s\" repeatCount=\"indefinite\" path=\"M25 78H166\" calcMode=\"spline\" keyTimes=\"0;.7;1\" keyPoints=\"0;1;1\" keySplines=\".15 .6 .3 1;0 0 1 1\"/>\n<g><animateTransform attributeName=\"transform\" type=\"rotate\" dur=\"2.6s\" repeatCount=\"indefinite\" values=\"0;1010;1010\" keyTimes=\"0;.7;1\" calcMode=\"spline\" keySplines=\".15 .6 .3 1;0 0 1 1\"/><g transform=\"translate(-8 -8) scale(.6667)\"><circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M12 7.5 16.3 10.6 14.6 15.6 9.4 15.6 7.7 10.6Z\"/><path d=\"M12 7.5V2M16.3 10.6l5.2-1.7M14.6 15.6l3.3 4.5M9.4 15.6l-3.3 4.5M7.7 10.6 2.5 8.9\"/></g></g></g>\n<g><animateTransform attributeName=\"transform\" type=\"translate\" dur=\"2.6s\" repeatCount=\"indefinite\" values=\"0 0;0 0;3 0;-1 0;0 0;0 0\" keyTimes=\"0;.68;.73;.78;.84;1\"/>\n<path d=\"M150 86V42H182L194 86\" stroke-width=\"1.5\"/>\n<path d=\"M150 53H185M150 64H188M150 75H191M160 42V86M170 42V86M180 42V86\" opacity=\".45\"/></g>\n</svg>", "basket": "<svg class=\"scn\" viewBox=\"0 0 200 116\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\">\n<path d=\"M28 104Q92 -14 166 36\" stroke-dasharray=\"2 4\" opacity=\".35\"/>\n<path d=\"M186 14V58M178 46H186\" stroke-width=\"1.5\"/>\n<g opacity=\"0\"><animate attributeName=\"opacity\" dur=\"2.4s\" repeatCount=\"indefinite\" values=\"0;1;1;0\" keyTimes=\"0;.05;.9;1\"/>\n<animateMotion dur=\"2.4s\" repeatCount=\"indefinite\" path=\"M28 104Q92 -14 166 36L166 72\" calcMode=\"spline\" keyTimes=\"0;.66;.82;1\" keyPoints=\"0;.84;1;1\" keySplines=\".35 .1 .55 1;.5 0 1 1;0 0 1 1\"/>\n<g><animateTransform attributeName=\"transform\" type=\"rotate\" dur=\"2.4s\" repeatCount=\"indefinite\" values=\"0;-420;-470;-470\" keyTimes=\"0;.66;.82;1\" calcMode=\"spline\" keySplines=\".35 .1 .55 1;.5 0 1 1;0 0 1 1\"/><g transform=\"translate(-8 -8) scale(.6667)\"><circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M12 2v20M2 12h20M4.9 4.9C7 7 7.6 9.4 7.6 12s-.6 5-2.7 7.1M19.1 4.9C17 7 16.4 9.4 16.4 12s.6 5 2.7 7.1\"/></g></g></g>\n<g><animateTransform attributeName=\"transform\" type=\"translate\" dur=\"2.4s\" repeatCount=\"indefinite\" values=\"0 0;0 0;0 2;0 0;0 0\" keyTimes=\"0;.72;.77;.84;1\"/>\n<path d=\"M156 46L160 66M176 46L172 66M160 66H172M156 46L172 66M176 46L160 66M158 56H174\" opacity=\".5\"/></g>\n<path d=\"M154 46H178\" stroke-width=\"1.5\"/>\n</svg>"};
@@ -311,7 +353,7 @@ function create(pre,opp){
   S={me:P.name,sport:sp,venue:v,day:iso,time:tm,cap:capV,
      players:[{name:P.name,paid:false}],wait:[],id:Math.random().toString(36).slice(2,7),
      open,mode:pm(),venueOk:false};
-  save();busy("Στέλνουμε την κράτηση στο γήπεδο…",match);};
+  save();cloud.createMatch(S);busy("Στέλνουμε την κράτηση στο γήπεδο…",match);};
  };draw();
 }
 
@@ -349,7 +391,7 @@ function invite(st="land",v){
  v=v||{name:"",level:"",pay:"card",blocked:"",full:false};
  const m=S,sp=m.sport||"basket",host=m.me,free=m.cap-m.players.length,pp=m.venue.price/m.cap;
  const bn=`<div class="pvb"><span>${I("eye")} Έτσι το βλέπει ο καλεσμένος</span><a id="pvx">έξοδος</a></div>`;
- const wrap=(h,b)=>{$(`${bn}<header><div class="logo">${SP[sp].e} basketBOSS</div><h1>${h}</h1></header><main>${b}</main>`);pvx.onclick=match};
+ const wrap=(h,b)=>{$(`${S.guest?"":bn}<header><div class="logo">${SP[sp].e} basketBOSS</div><h1>${h}</h1></header><main>${b}</main>`);if(!S.guest)pvx.onclick=match};
  const card=`<div class="card"><b>${m.venue.name}, ${m.venue.area}</b><div class="meta"><span>${dtOf(m)}</span><span>${fmtP(pp)} ο καθένας</span></div>${tags(m)}
   <div class="avs">${m.players.slice(0,7).map(p=>`<div class="av">${ini(p.name)}</div>`).join("")}</div>
   <p class="meta" style="margin-top:14px"><span>${m.players.length}/${m.cap} παίχτες · ${free>0?free+" ελεύθερες θέσεις":"γεμάτο"}</span></p></div>`;
@@ -387,6 +429,7 @@ function invite(st="land",v){
   document.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>{v.pay=b.dataset.p;invite("pay",v)});bk.onclick=()=>invite("who",v);
   nx.onclick=()=>{
    if(v.full)S.wait.push(v.name);else S.players.push({name:v.name,paid:v.pay==="card",cash:v.pay==="cash"});
+   if(S.guest){S.me=v.name;cloud.join(S.code,v.name,v.level)}
    save();busy(v.full?"Σε βάζουμε στην αναμονή…":(v.pay==="card"?"Γίνεται η πληρωμή…":"Κλείνουμε τη θέση σου…"),()=>invite("done",v))};
  }
  if(st==="done"){
@@ -398,11 +441,11 @@ function invite(st="land",v){
    <button class="btn dark" id="sh">Κάλεσε και άλλους</button>
    <button class="btn ghost" id="cn">Εν μπορώ πια</button>
    <p class="hint">Θα πάρεις υπενθύμιση πριν το ματς. Ακυρώνεις από εδώ και μπαίνει ο επόμενος από την αναμονή.</p>`);
-  cal.onclick=()=>toast("Προστέθηκε στο ημερολόγιο (δείγμα)");sh.onclick=()=>{try{navigator.clipboard.writeText("basketboss.cy/m/"+m.id).then(()=>toast("Αντιγράφτηκε το link"),()=>toast("Δεν αντιγράφτηκε"))}catch(e){toast("Δεν αντιγράφτηκε")}};
+  cal.onclick=()=>toast("Προστέθηκε στο ημερολόγιο (δείγμα)");sh.onclick=()=>{try{navigator.clipboard.writeText(mlink(m)).then(()=>toast("Αντιγράφτηκε το link"),()=>toast("Δεν αντιγράφτηκε"))}catch(e){toast("Δεν αντιγράφτηκε")}};
   cn.onclick=()=>{
    S.wait=S.wait.filter(n=>n!==v.name);const i=S.players.findIndex(p=>p.name===v.name);
    if(i>=0){S.players.splice(i,1);if(S.wait.length)S.players.push({name:S.wait.shift(),paid:false})}
-   save();toast("Ακυρώθηκε. Ειδοποιείται ο "+host);match()};
+   save();if(S.guest){cloud.leave(S.cloudId);toast("Ακυρώθηκε");history.replaceState(null,"",location.pathname);S=null;save();return home()}toast("Ακυρώθηκε. Ειδοποιείται ο "+host);match()};
  }
 }
 
@@ -439,7 +482,7 @@ function match(){
  </div>
  ${S.open&&!S.host?`<div class="card opp">${I(S.oppFound?"check":"search")}<div><b>${S.oppFound?"Βρέθηκε αντίπαλη παρέα":"Ψάχνουμε αντίπαλη παρέα…"}</b><small>${S.oppFound?"Μπήκαν στο ματς. Καλή επιτυχία!":"Το ματς φαίνεται σε παρέες με τις ίδιες επιλογές. Σε ειδοποιούμε σαν βρεθεί."}</small>${S.oppFound?"":`<button class="mini go" id="oppf">Προσομοίωση: βρέθηκε</button>`}</div></div>`:""}
  <label>Link πρόσκλησης</label>
- <div class="link"><span style="flex:1">basketboss.cy/m/${S.id}</span><button class="mini go" id="share">Στείλε</button></div>
+ <div class="link"><span style="flex:1">${mlink(S)}</span><button class="mini go" id="share">Στείλε</button></div>
  <h2>Παίχτες (${S.players.length}/${S.cap})</h2><div class="card" style="padding:4px 14px">${rows}</div>
  ${S.wait.length?`<h2>Λίστα αναμονής</h2><div class="card" style="padding:4px 14px">${wait}</div>`:""}
  <button class="btn ghost" id="sim" style="margin-top:6px">+ Προσομοίωση: μπαίνει νέος παίχτης</button>
@@ -451,7 +494,7 @@ function match(){
  const vb=document.getElementById("vok");if(vb)vb.onclick=()=>{S.venueOk=true;save();toast("Το γήπεδο επιβεβαίωσε την κράτηση","check");match()};
  const ob=document.getElementById("oppf");if(ob)ob.onclick=()=>{const pool=FAKE,taken=[...S.players.map(p=>p.name),...S.wait];const want=Math.min(S.cap-S.players.length,Math.ceil(S.cap/2));let k=0;for(const n of pool){if(k>=want)break;if(!taken.includes(n)){S.players.push({name:n,paid:false});k++}}S.oppFound=true;save();toast("Βρέθηκε αντίπαλη παρέα! Μπήκαν "+k+" παίχτες","users");match()};
  document.querySelectorAll("[data-fr]").forEach(r=>r.onclick=e=>{if(e.target.closest("#share2"))return;freeOpen=!freeOpen;match()});
- share.onclick=()=>{const t=`${SP[S.sport||"basket"].n} ${dt} στο ${S.venue.name}! ${fmtP(per())} ο καθένας: basketboss.cy/m/${S.id}`;
+ share.onclick=()=>{const t=`${SP[S.sport||"basket"].n} ${dt} στο ${S.venue.name}! ${fmtP(per())} ο καθένας: ${mlink(S)}`;
   navigator.clipboard?navigator.clipboard.writeText(t).then(()=>toast("Αντιγράφτηκε το link"),()=>toast("Δεν αντιγράφτηκε")):toast("Δεν αντιγράφτηκε")};
  const s2=document.getElementById("share2");if(s2)s2.onclick=()=>share.onclick();
  sim.onclick=()=>{
@@ -470,7 +513,7 @@ function match(){
  const pb=document.getElementById("paybtn");
  if(pb)pb.onclick=()=>busy("Γίνεται η πληρωμή…",()=>{meP.paid=true;toast("Πλήρωσες "+fmtP(per()),"check");if(locked())toast("Όλοι πλήρωσαν. Κλείδωσε το γήπεδο!","lock");save();match();});
 }
-home();
+home();cloud.boot();
 </script>
 </body>
 </html>

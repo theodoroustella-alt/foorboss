@@ -9,7 +9,7 @@ create extension if not exists pgcrypto;
 create table if not exists public.profiles (
   id uuid primary key references auth.users(id) on delete cascade,
   name text not null check (char_length(name) between 1 and 40),
-  level text not null default 'casual' check (level in ('casual','regular','pro')),
+  level text not null default 'fun' check (level in ('never','fun','pro')),
   created_at timestamptz not null default now()
 );
 
@@ -52,18 +52,33 @@ drop policy if exists profiles_self on public.profiles;
 create policy profiles_self on public.profiles for all to authenticated
   using (id = auth.uid()) with check (id = auth.uid());
 
+-- Βοηθητικές συναρτήσεις (security definer, ώστε να μην έχουμε κυκλικούς κανόνες)
+create or replace function public.is_member(mid uuid) returns boolean
+language sql security definer stable set search_path = public as $$
+  select exists (select 1 from public.match_players where match_id = mid and player_id = auth.uid());
+$$;
+create or replace function public.is_host(mid uuid) returns boolean
+language sql security definer stable set search_path = public as $$
+  select exists (select 1 from public.matches where id = mid and host_id = auth.uid());
+$$;
+create or replace function public.shares_match(pid uuid) returns boolean
+language sql security definer stable set search_path = public as $$
+  select exists (
+    select 1 from public.match_players a join public.match_players b on a.match_id = b.match_id
+    where a.player_id = auth.uid() and b.player_id = pid);
+$$;
+revoke all on function public.is_member, public.is_host, public.shares_match from public;
+grant execute on function public.is_member, public.is_host, public.shares_match to authenticated;
+
 -- Οι παίκτες ενός ματς βλέπουν τα ονόματα των άλλων στο ίδιο ματς
 drop policy if exists profiles_same_match on public.profiles;
 create policy profiles_same_match on public.profiles for select to authenticated
-  using (exists (
-    select 1 from public.match_players a join public.match_players b on a.match_id = b.match_id
-    where a.player_id = auth.uid() and b.player_id = profiles.id));
+  using (public.shares_match(id));
 
 -- Ματς: τα ανοιχτά τα βλέπουν όλοι οι συνδεδεμένοι, τα υπόλοιπα όσοι συμμετέχουν
 drop policy if exists matches_read on public.matches;
 create policy matches_read on public.matches for select to authenticated
-  using (is_open or host_id = auth.uid() or exists (
-    select 1 from public.match_players mp where mp.match_id = matches.id and mp.player_id = auth.uid()));
+  using (is_open or host_id = auth.uid() or public.is_member(id));
 drop policy if exists matches_insert on public.matches;
 create policy matches_insert on public.matches for insert to authenticated
   with check (host_id = auth.uid());
@@ -74,11 +89,10 @@ drop policy if exists matches_delete on public.matches;
 create policy matches_delete on public.matches for delete to authenticated
   using (host_id = auth.uid());
 
--- Συμμετοχές: βλέπεις τις συμμετοχές των ματς που είσαι μέσα ή που είναι ανοιχτά
+-- Συμμετοχές: βλέπουν όσοι είναι στο ίδιο ματς, ο διοργανωτής, ή αν το ματς είναι ανοιχτό
 drop policy if exists mp_read on public.match_players;
 create policy mp_read on public.match_players for select to authenticated
-  using (player_id = auth.uid() or exists (
-    select 1 from public.matches m where m.id = match_players.match_id and (m.is_open or m.host_id = auth.uid())));
+  using (player_id = auth.uid() or public.is_member(match_id) or public.is_host(match_id));
 drop policy if exists mp_update_own on public.match_players;
 create policy mp_update_own on public.match_players for update to authenticated
   using (player_id = auth.uid()) with check (player_id = auth.uid());
@@ -105,8 +119,9 @@ begin
 end $$;
 
 -- Είσοδος με το link πρόσκλησης (code). Αν είναι γεμάτο, μπαίνεις σε αναμονή.
+drop function if exists public.join_match(text);
 create or replace function public.join_match(p_code text)
-returns table(match_id uuid, waiting boolean) language plpgsql security definer set search_path = public as $$
+returns table(out_match_id uuid, out_waiting boolean) language plpgsql security definer set search_path = public as $$
 declare m public.matches; n int; w boolean;
 begin
   if auth.uid() is null then raise exception 'not signed in'; end if;
@@ -115,7 +130,7 @@ begin
   select count(*) into n from public.match_players mp where mp.match_id = m.id and not mp.waiting;
   w := n >= m.capacity;
   insert into public.match_players(match_id,player_id,waiting) values (m.id,auth.uid(),w)
-  on conflict (match_id,player_id) do nothing;
+  on conflict on constraint match_players_pkey do nothing;
   if not w and n + 1 >= m.capacity then update public.matches set status='full' where id = m.id; end if;
   return query select m.id, w;
 end $$;
