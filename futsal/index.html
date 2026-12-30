@@ -257,14 +257,14 @@ const SPORTS=[
  {v:"futsal",t:"Φούτσαλ",e:I("ball"),d:"Ξεκινάμε από εδώ"}];
 function onboarding(i=0,ob={name:"",sports:[],levels:{}}){
  const multi=SPORTS.length>1;if(!multi&&!ob.sports.length)ob.sports=[SPORTS[0].v];
- const steps=[...(multi?["sports"]:[]),"name",...ob.sports.map(s=>"lvl:"+s)];
+ const steps=[...(multi?["sports"]:[]),...ob.sports.map(s=>"lvl:"+s),"name"];
  const total=steps.length+(multi&&!ob.sports.length?1:0);
  const k=steps[i]||"sports";
  const bar=`<div class="steps">${Array.from({length:total},(_,j)=>`<i class="${j<=i?"on":""}"></i>`).join("")}</div>`;
  const back=i>0?`<a class="back" id="bk">← πίσω</a>`:`<div class="logo">foorBOSS<span class="beta">BETA</span></div>`;
  let body="",ttl="";
  if(k==="sports"){ttl="Τι σε ενδιαφέρει να παίξεις;";body=`<p class="sub">Διάλεξε ό,τι θες. Το κάθε άθλημα έχει δικά του γήπεδα και ματς.</p><div class="opts">${SPORTS.map(l=>`<button class="opt ${ob.sports.includes(l.v)?"on":""}" data-s="${l.v}"><b>${l.e} ${l.t}</b><small>${l.d}</small></button>`).join("")}</div><button class="btn" id="nx">Συνέχεια</button>`}
- if(k==="name"){ttl="Πώς σε λένε;";body=`<p class="sub">Έτσι σε βλέπουν οι άλλες παρέες.</p><input id="nm" value="${ob.name}" placeholder="Το όνομα σου" autocomplete="off"><button class="btn" id="nx">Συνέχεια</button>`}
+ if(k==="name"){ttl="Πώς σε λένε;";body=`<p class="sub">Έτσι σε βλέπουν οι άλλες παρέες.</p><input id="nm" value="${ob.name}" placeholder="Το όνομα σου" autocomplete="off"><button class="btn" id="nx">${i===steps.length-1?"Ξεκίνα":"Συνέχεια"}</button>`}
  if(k.startsWith("lvl:")){const sp=k.slice(4);const last=i===steps.length-1;ttl=`${SP[sp].e} ${WORD[sp].q}`;body=`<p class="sub">Για να σου βρίσκουμε ματς που ταιριάζουν.</p><div class="opts">${lvlList(sp).map(l=>`<button class="opt ${ob.levels[sp]===l.v?"on":""}" data-v="${l.v}"><b>${l.t}</b><small>${l.d}</small></button>`).join("")}</div><button class="btn" id="nx">${last?"Ξεκίνα":"Συνέχεια"}</button>`}
  $(`<header>${back}${bar}<h1>${ttl}</h1></header><main>${body}</main>`);
  if(i>0)bk.onclick=()=>onboarding(i-1,ob);
@@ -273,8 +273,8 @@ function onboarding(i=0,ob={name:"",sports:[],levels:{}}){
  document.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>{const v=b.dataset.s;ob.sports=ob.sports.includes(v)?ob.sports.filter(x=>x!==v):[...ob.sports,v];onboarding(i,ob)});
  nx.onclick=()=>{
   if(k==="sports"){if(!ob.sports.length)return toast("Διάλεξε τουλάχιστον ένα");return onboarding(i+1,ob)}
-  if(k==="name"){if(!ob.name.trim())return toast("Γράψε το όνομα σου");ob.name=ob.name.trim();return onboarding(i+1,ob)}
-  const sp=k.slice(4);if(!ob.levels[sp])return toast("Διάλεξε μια επιλογή");
+  if(k==="name"){if(!ob.name.trim())return toast("Γράψε το όνομα σου");ob.name=ob.name.trim()}
+  else{const sp=k.slice(4);if(!ob.levels[sp])return toast("Διάλεξε μια επιλογή")}
   if(i<steps.length-1)return onboarding(i+1,ob);
   const modes={};ob.sports.forEach(x=>modes[x]=ob.levels[x]==="pro"?"level":"fun");
   P={name:ob.name,sports:ob.sports,levels:ob.levels,modes,sport:ob.sports[0]};saveP();home();
