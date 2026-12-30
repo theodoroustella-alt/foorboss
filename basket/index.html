@@ -148,7 +148,7 @@ const load=k=>{try{return JSON.parse(localStorage.getItem(k)||"null")}catch(e){r
 const store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 let P=load("foorboss_basket_me"),S=load("foorboss_basket");
 const save=()=>store("foorboss_basket",S),saveP=()=>{store("foorboss_basket_me",P);cloud.profile()};
-const TB='<div class="tb"><b>Δοκιμαστική έκδοση.</b> Όλα εδώ είναι παραδείγματα (Example): δεν γίνεται πραγματική κράτηση ή πληρωμή και τα δεδομένα σου δεν στέλνονται πουθενά. Πάτα ό,τι θέλεις.</div>';
+const TB='<div class="tb"><b>Δοκιμαστική έκδοση.</b> Όλα εδώ είναι παραδείγματα (Example): δεν γίνεται πραγματική κράτηση ή πληρωμή. Το όνομά σου και τα ματς που φτιάχνεις αποθηκεύονται για να δουλεύουν τα links πρόσκλησης. Πάτα ό,τι θέλεις.</div>';
 /* ---- cloud (Supabase): προαιρετικό. Αν λείπουν τα κλειδιά, η εφαρμογή δουλεύει όπως πριν ---- */
 const CLOUD={url:"",key:""}; /* συμπληρώνονται μετά τη δημιουργία του Supabase project */
 const cloud=(()=>{
