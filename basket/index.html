@@ -150,11 +150,11 @@ let P=load("foorboss_basket_me"),S=load("foorboss_basket");
 const save=()=>store("foorboss_basket",S),saveP=()=>{store("foorboss_basket_me",P);cloud.profile()};
 const TB='<div class="tb"><b>Δοκιμαστική έκδοση.</b> Όλα εδώ είναι παραδείγματα (Example): δεν γίνεται πραγματική κράτηση ή πληρωμή. Το όνομά σου και τα ματς που φτιάχνεις αποθηκεύονται για να δουλεύουν τα links πρόσκλησης. Πάτα ό,τι θέλεις.</div>';
 /* ---- cloud (Supabase): προαιρετικό. Αν λείπουν τα κλειδιά, η εφαρμογή δουλεύει όπως πριν ---- */
-const CLOUD={url:"",key:""}; /* συμπληρώνονται μετά τη δημιουργία του Supabase project */
+const CLOUD={url:"https://sjvliqnbgnsighzhfhvt.supabase.co",key:"sb_publishable_Q5_rfIMniqP60DKblBHnQA_dX2_-arQ"}; /* συμπληρώνονται μετά τη δημιουργία του Supabase project */
 const cloud=(()=>{
  const K="foorboss_cloud",ok=()=>!!(CLOUD.url&&CLOUD.key);let ses=load(K);
  const req=async(path,body,tok,extra,method)=>{const r=await fetch(CLOUD.url+path,{method:method||(body?"POST":"GET"),
-  headers:{apikey:CLOUD.key,"Content-Type":"application/json",Authorization:"Bearer "+(tok||CLOUD.key),...(extra||{})},body:body?JSON.stringify(body):undefined});
+  headers:{apikey:CLOUD.key,"Content-Type":"application/json",...(tok?{Authorization:"Bearer "+tok}:{}),...(extra||{})},body:body?JSON.stringify(body):undefined});
   if(!r.ok)throw new Error(path+" "+r.status);const t=await r.text();return t?JSON.parse(t):null};
  const keep=j=>{ses={tok:j.access_token,refresh:j.refresh_token,exp:j.expires_at||(Date.now()/1000+3000),uid:j.user.id};store(K,ses);return ses};
  const auth=async()=>{
@@ -197,7 +197,7 @@ const INTR_BOX=`<section class="intr" id="intr"><h3>Τι σε ενδιαφέρε
 const intrSel=new Set(),intrDone=()=>localStorage.getItem("foorboss_interest")==="1";
 const intrQ=()=>{try{return JSON.parse(localStorage.getItem("foorboss_interest_q")||"[]")}catch(e){return[]}};
 async function intrSend(item){if(!(CLOUD.url&&CLOUD.key))return false;
- try{const r=await fetch(CLOUD.url+"/rest/v1/interests",{method:"POST",headers:{apikey:CLOUD.key,Authorization:"Bearer "+CLOUD.key,"Content-Type":"application/json",Prefer:"return=minimal"},body:JSON.stringify(item)});return r.ok}catch(e){return false}}
+ try{const r=await fetch(CLOUD.url+"/rest/v1/interests",{method:"POST",headers:{apikey:CLOUD.key,"Content-Type":"application/json",Prefer:"return=minimal"},body:JSON.stringify(item)});return r.ok}catch(e){return false}}
 async function intrFlush(){const q=intrQ();if(!q.length||!(CLOUD.url&&CLOUD.key))return;const rest=[];for(const it of q){if(!(await intrSend(it)))rest.push(it)}localStorage.setItem("foorboss_interest_q",JSON.stringify(rest))}
 function intrBind(){const box=document.getElementById("intr");if(!box)return;
  if(intrDone()){box.innerHTML='<h3>Ευχαριστούμε!</h3><p>Σε ενημερώνουμε σαν είμαστε έτοιμοι.</p>';return}
