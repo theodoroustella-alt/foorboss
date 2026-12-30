@@ -122,7 +122,7 @@ a.back{color:var(--lime);font-size:13px;font-weight:700;text-decoration:none;cur
 
 a.back,#ed,#ab,#pvx,.pvb a,.intr small a{display:inline-block;padding:13px 12px;margin:-13px -12px}
 a.back{padding-left:0;margin-left:0}.intr small a{padding:10px 4px;margin:-10px -4px}
-.beta{display:inline-block;margin-left:8px;padding:2px 6px;border-radius:6px;border:1.5px solid currentColor;font-size:10px;font-weight:900;letter-spacing:.8px;vertical-align:middle;opacity:.85}</style>
+.beta{display:inline-block;margin-left:8px;padding:2px 6px;border-radius:6px;border:1.5px solid currentColor;font-size:10px;font-weight:900;letter-spacing:.8px;vertical-align:middle;opacity:.85}.maplink{display:inline-block;padding:12px 10px;margin:-6px 0;color:var(--g2);font-weight:800;font-size:14px;cursor:pointer;text-decoration:underline}.maplink .ic{width:14px;height:14px;vertical-align:-.15em}</style>
 </head>
 <body>
 <div id="app"></div>
@@ -337,12 +337,11 @@ function home(){
  ${sportBar()}
  <div class="chip"><div><b>${P.name}</b> <small style="color:var(--mut)">${lvlText(cur(),P.levels[cur()])}</small><div class="tags">${tags({mode:pm()})}</div></div><a id="ed">αλλαγή</a></div>
  ${S?`<div class="card"><b>Το ματς σου ${SP[S.sport||"futsal"].e}</b><div class="meta"><span>${S.venue.name}</span><span>${S.dayText||(S.day?new Date(S.day+"T00:00").toLocaleDateString("el-GR",{weekday:"short",day:"numeric",month:"numeric"})+" · ":"")+S.time}</span></div><button class="btn dark" id="cur" style="margin-top:12px;padding:12px;font-size:15px">Άνοιξε το</button></div>`:""}
- <button class="btn" id="mk">${I("users")} Έχω παρέα: βρες αντίπαλους<small>Φτιάχνεις ματς τζιαι το βλέπουν άλλες παρέες</small></button>
- <button class="btn dark" id="fd">${I("search")} Θέλω να μπω σε ματς<small>Μόνος ή με φίλους, σε ματς που ψάχνει παίχτες</small></button>
- <div class="row2"><button class="btn ghost" id="mk2">${I("calendar")} Κλείσε γήπεδο<small>Μόνο η παρέα σου</small></button><button class="btn ghost" id="mp">${I("pin")} Χάρτης γηπέδων<small>Τι εν ανοιχτό σήμερα</small></button></div>
+ <button class="btn" id="mk">${I("users")} Έχω παρέα: φτιάξε ματς<small>Βρες αντίπαλους τζιαι κλείσε γήπεδο</small></button>
+ <button class="btn ghost" id="fd">${I("search")} Θέλω να μπω σε ματς<small>Μόνος ή με φίλους, σε ματς που ψάχνει παίχτες</small></button>
  <p class="hint" style="border:0;padding:0;text-align:center"><a id="ab" style="cursor:pointer;color:var(--g2);font-weight:800">Τι εν το foorBOSS;</a></p>
- <p class="hint">Εν έχεις παρέα ή σου λείπουν παίχτες; Μπες σε ανοιχτό ματς. Τα γήπεδα είναι ήδη κλεισμένα, οπότε εν παίρνεις τη θέση κανενός.</p></main>`);
- bindSportBar(home);ab.onclick=()=>intro();ed.onclick=prefs;mk.onclick=()=>create(null,true);mk2.onclick=()=>create();fd.onclick=openList;mp.onclick=mapScreen;
+ </main>`);
+ bindSportBar(home);ab.onclick=()=>intro();ed.onclick=prefs;mk.onclick=()=>create(null,true);fd.onclick=openList;
  const c=document.getElementById("cur");if(c)c.onclick=match;
 }
 
@@ -400,14 +399,14 @@ function openList(){
  const sp=cur();const L=OPEN.filter(m=>m.sport===sp).map(m=>({m,r:why(m)})).sort((a,b)=>(a.r?1:0)-(b.r?1:0));
  const okN=L.filter(x=>!x.r).length;
  $(`<header><a class="back" id="back">← αρχική</a><h1>Ανοιχτά ματς ${SP[sp].art}</h1><p>${okN} ταιριάζουν με τις επιλογές σου</p>${tags({mode:pm()})}</header>
- <main><div class="how"><span><b>1</b>Διάλεξε ματς που ταιριάζει</span><span><b>2</b>Ζήτα θέση</span><span><b>3</b>Πλήρωσε τζιαι έλα</span></div>${L.map(({m,r},i)=>{const v=VENUES[m.venue];const free=m.cap-m.players.length;
+ <main><div class="how"><span><b>1</b>Διάλεξε ματς που ταιριάζει</span><span><b>2</b>Ζήτα θέση</span><span><b>3</b>Πλήρωσε τζιαι έλα</span></div><p style="text-align:center;margin:2px 0 12px"><a id="mp" class="maplink">${I("pin")} Δες τα γήπεδα στον χάρτη</a></p>${L.map(({m,r},i)=>{const v=VENUES[m.venue];const free=m.cap-m.players.length;
   return `<div class="card om ${r?"dis":""}"><h3>${m.host} · ${m.dayText}</h3>
    <div class="meta"><span>${v.name}, ${v.area}</span><span>${fmtP(v.price/m.cap)} ο καθένας</span></div>
    ${tags({...m,open:false})}<p class="meta" style="margin-top:10px">${m.note}</p>
    <p class="meta"><span><b>${m.players.length}/${m.cap}</b> παίχτες · ${free} ελεύθερες θέσεις</span></p>
    ${r?`<div class="why">${I("ban")} ${r}</div>`:`<button class="btn" data-j="${OPEN.indexOf(m)}">Ζήτα θέση</button>`}</div>`}).join("")}
  <p class="hint">Τα ματς που δεν ταιριάζουν φαίνονται θαμπά με τον λόγο. Αλλάζεις επιλογές από την αρχική.</p></main>`);
- back.onclick=home;
+ back.onclick=home;mp.onclick=mapScreen;
  document.querySelectorAll("[data-j]").forEach(b=>b.onclick=()=>{
   const m=OPEN[+b.dataset.j];
   S={me:P.name,sport:m.sport,venue:VENUES[m.venue],dayText:m.dayText,time:m.dayText.split(" ")[1],cap:m.cap,
