@@ -122,7 +122,7 @@ a.back{color:var(--lime);font-size:13px;font-weight:700;text-decoration:none;cur
 
 a.back,#ed,#ab,#pvx,.pvb a,.intr small a{display:inline-block;padding:13px 12px;margin:-13px -12px}
 a.back{padding-left:0;margin-left:0}.intr small a{padding:10px 4px;margin:-10px -4px}
-</style>
+.beta{display:inline-block;margin-left:8px;padding:2px 6px;border-radius:6px;border:1.5px solid currentColor;font-size:10px;font-weight:900;letter-spacing:.8px;vertical-align:middle;opacity:.85}</style>
 </head>
 <body>
 <div id="app"></div>
@@ -261,7 +261,7 @@ function onboarding(i=0,ob={name:"",sports:[],levels:{}}){
  const total=steps.length+(multi&&!ob.sports.length?1:0);
  const k=steps[i]||"sports";
  const bar=`<div class="steps">${Array.from({length:total},(_,j)=>`<i class="${j<=i?"on":""}"></i>`).join("")}</div>`;
- const back=i>0?`<a class="back" id="bk">← πίσω</a>`:`<div class="logo">foorBOSS</div>`;
+ const back=i>0?`<a class="back" id="bk">← πίσω</a>`:`<div class="logo">foorBOSS<span class="beta">BETA</span></div>`;
  let body="",ttl="";
  if(k==="sports"){ttl="Τι σε ενδιαφέρει να παίξεις;";body=`<p class="sub">Διάλεξε ό,τι θες. Το κάθε άθλημα έχει δικά του γήπεδα και ματς.</p><div class="opts">${SPORTS.map(l=>`<button class="opt ${ob.sports.includes(l.v)?"on":""}" data-s="${l.v}"><b>${l.e} ${l.t}</b><small>${l.d}</small></button>`).join("")}</div><button class="btn" id="nx">Συνέχεια</button>`}
  if(k==="name"){ttl="Πώς σε λένε;";body=`<p class="sub">Έτσι σε βλέπουν οι άλλες παρέες.</p><input id="nm" value="${ob.name}" placeholder="Το όνομα σου" autocomplete="off"><button class="btn" id="nx">Συνέχεια</button>`}
@@ -332,7 +332,7 @@ function mapScreen(){
 /* ---- αρχική ---- */
 function home(){
  if(!P||!P.sports||!P.levels||P.sports.some(x=>!SP[x]))return onboarding();
- $(`<header><div class="logo">${SP[cur()].e} foorBOSS</div><h1>Πάμε ${SP[cur()].art};</h1><p>Κλείσε ματς ή μπες σε ματς που έχει ελεύθερη θέση.</p></header>
+ $(`<header><div class="logo">${SP[cur()].e} foorBOSS<span class="beta">BETA</span></div><h1>Πάμε ${SP[cur()].art};</h1><p>Κλείσε ματς ή μπες σε ματς που έχει ελεύθερη θέση.</p></header>
  <main>
  ${sportBar()}
  <div class="chip"><div><b>${P.name}</b> <small style="color:var(--mut)">${lvlText(cur(),P.levels[cur()])}</small><div class="tags">${tags({mode:pm()})}</div></div><a id="ed">αλλαγή</a></div>
@@ -422,7 +422,7 @@ function invite(st="land",v){
  v=v||{name:"",level:"",pay:"card",blocked:"",full:false};
  const m=S,sp=m.sport||"futsal",host=m.me,free=m.cap-m.players.length,pp=m.venue.price/m.cap;
  const bn=`<div class="pvb"><span>${I("eye")} Έτσι το βλέπει ο καλεσμένος</span><a id="pvx">έξοδος</a></div>`;
- const wrap=(h,b)=>{$(`${S.guest?"":bn}<header><div class="logo">${SP[sp].e} foorBOSS</div><h1>${h}</h1></header><main>${b}</main>`);if(!S.guest)pvx.onclick=match};
+ const wrap=(h,b)=>{$(`${S.guest?"":bn}<header><div class="logo">${SP[sp].e} foorBOSS<span class="beta">BETA</span></div><h1>${h}</h1></header><main>${b}</main>`);if(!S.guest)pvx.onclick=match};
  const card=`<div class="card"><b>${m.venue.name}, ${m.venue.area}</b><div class="meta"><span>${dtOf(m)}</span><span>${fmtP(pp)} ο καθένας</span></div>${tags(m)}
   <div class="avs">${m.players.slice(0,7).map(p=>`<div class="av">${ini(p.name)}</div>`).join("")}</div>
   <p class="meta" style="margin-top:14px"><span>${m.players.length}/${m.cap} παίχτες · ${free>0?free+" ελεύθερες θέσεις":"γεμάτο"}</span></p></div>`;
