@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>foorBOSS Γήπεδο – πρωτότυπο</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;500;700;800;900&display=swap">
+<style>
+:root{--g:#1f6b2a;--g2:#3f9d3a;--lime:#c8f25a;--ink:#0d1b16;--bg:#f4f8ec;--mut:#6b7a73;--red:#e5484d;--line:#d5e2c6;--amber:#f2b84b}
+*{box-sizing:border-box;margin:0}
+button,input,select{font-family:inherit}
+html{-webkit-text-size-adjust:100%}
+body{font-family:Commissioner,system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink);min-height:100dvh;overflow-x:clip;touch-action:manipulation}
+#shell{display:grid;grid-template-columns:220px minmax(0,1fr);min-height:100dvh}
+nav{background:var(--g);color:#fff;padding:22px 14px;display:flex;flex-direction:column;gap:6px;position:sticky;top:0;height:100dvh;background-image:repeating-linear-gradient(0deg,transparent 0 38px,rgba(255,255,255,.04) 38px 76px)}
+nav .logo{font-weight:900;font-size:17px;color:var(--lime);padding:0 10px}
+nav .v{font-size:13px;opacity:.8;padding:2px 10px 18px}
+nav button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:none;border:0;color:#fff;font-weight:800;font-size:15px;padding:13px 12px;border-radius:12px;cursor:pointer;opacity:.85}
+nav button.on{background:rgba(255,255,255,.14);opacity:1}
+nav .sp{flex:1}
+nav small{font-size:11px;opacity:.65;padding:0 10px;line-height:1.4}
+nav .rs{font-size:12px;font-weight:700;opacity:.7}
+main{padding:22px 26px 40px;min-width:0}
+h1{font-size:24px;font-weight:900}
+.top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+.top .sp{flex:1}
+.btn{border:0;border-radius:12px;background:var(--lime);color:var(--ink);font-weight:900;font-size:15px;padding:12px 18px;cursor:pointer;min-height:44px}
+.btn.dk{background:var(--g);color:#fff}.btn.gh{background:#fff;border:2px solid var(--line)}
+.btn.red{background:#fde4e4;color:#a3262b}
+.btn:active{transform:scale(.98)}
+.ib{width:44px;padding:0;font-size:20px}
+.date{font-weight:900;font-size:17px;min-width:170px;text-align:center}
+.demo{background:#fff6d6;color:#6f5300;border-radius:10px;padding:9px 12px;font-size:13px;margin-bottom:14px}
+/* calendar */
+.cal{background:#fff;border:2px solid var(--line);border-radius:16px;overflow:auto}
+.grid{display:grid;min-width:520px}
+.hd{position:sticky;top:0;background:#fff;z-index:2;font-weight:900;font-size:14px;padding:12px 10px;border-bottom:2px solid var(--line);border-left:1px solid var(--line);text-align:center}
+.hd small{display:block;font-weight:600;color:var(--mut);font-size:12px}
+.hr{font-size:12px;color:var(--mut);font-weight:700;padding:6px 8px;text-align:right;border-top:1px solid var(--line);height:56px}
+.sl{border-top:1px solid var(--line);border-left:1px solid var(--line);height:56px;position:relative;cursor:pointer}
+.sl:hover{background:#f0f7e2}
+.sl.past{background:repeating-linear-gradient(135deg,#fafcf5 0 8px,#f2f6ea 8px 16px);cursor:default}
+.bk{position:absolute;left:4px;right:4px;top:3px;border-radius:10px;padding:6px 9px;font-size:13px;font-weight:800;line-height:1.25;overflow:hidden;cursor:pointer;z-index:1;border-left:5px solid}
+.bk small{display:block;font-weight:600;opacity:.85;font-size:12px}
+.s-paid{background:#e4f6c8;border-color:var(--g2)}.s-unpaid{background:#fff0c2;border-color:var(--amber)}.s-noshow{background:#fde4e4;border-color:var(--red)}
+.src{font-size:10px;font-weight:900;background:var(--g);color:#fff;border-radius:6px;padding:1px 5px;margin-left:4px;vertical-align:1px}
+.leg{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--mut);margin-top:10px}
+.leg i{display:inline-block;width:12px;height:12px;border-radius:4px;vertical-align:-2px;margin-right:5px;border-left:4px solid}
+/* cards */
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:18px}
+.kp{background:#fff;border:2px solid var(--line);border-radius:16px;padding:16px}
+.kp span{font-size:12px;font-weight:800;color:var(--mut);text-transform:uppercase;letter-spacing:.5px}
+.kp b{display:block;font-size:30px;font-weight:900;margin-top:4px}
+.kp small{color:var(--mut);font-size:13px}
+.box{background:#fff;border:2px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px}
+.box h2{font-size:14px;text-transform:uppercase;letter-spacing:.5px;margin-bottom:10px}
+.ln{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-top:1px solid var(--line);font-size:15px}
+.ln:first-of-type{border-top:0}
+.ln em{font-style:normal;color:var(--mut);font-size:13px}
+/* clients */
+input,select{display:block;width:100%;min-height:46px;padding:11px 13px;border:2px solid var(--line);border-radius:12px;font-size:16px;background:#fff;color:var(--ink)}
+input:focus,select:focus{outline:none;border-color:var(--g2)}
+label{display:block;font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.5px;color:var(--mut);margin:14px 0 6px}
+.tbl{background:#fff;border:2px solid var(--line);border-radius:16px;overflow:hidden}
+.tr{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1.3fr) 70px 70px 90px 80px;gap:8px;align-items:center;padding:12px 14px;border-top:1px solid var(--line);font-size:14px}
+.tr.h{border-top:0;background:#f4f8ec;font-size:11px;font-weight:800;text-transform:uppercase;color:var(--mut);letter-spacing:.5px}
+.tr>*{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.tr b{font-weight:800}.tr .mut{color:var(--mut)}
+.tg{display:inline-block;padding:3px 9px;border-radius:20px;font-size:11px;font-weight:800}
+.tg.r{background:#fde4e4;color:#a3262b}.tg.a{background:#fff0c2;color:#7a5a00}.tg.g{background:#e4f6c8;color:#2a5a1a}
+.tr a{color:var(--g);font-weight:800}
+/* modal */
+.mo{position:fixed;inset:0;background:rgba(13,27,22,.5);display:none;align-items:center;justify-content:center;padding:16px;z-index:20}
+.mo.on{display:flex}
+.md{background:#fff;border-radius:18px;padding:20px;width:100%;max-width:440px;max-height:92dvh;overflow:auto}
+.md h3{font-size:19px;font-weight:900}
+.md .sub{color:var(--mut);font-size:14px;margin-top:2px}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:6px}
+.seg button{border:2px solid var(--line);background:#fff;border-radius:12px;padding:11px 6px;font-weight:800;font-size:14px;cursor:pointer;min-height:44px}
+.seg button.on{border-color:var(--g2);background:#e4f6c8}
+.acts{display:flex;gap:8px;margin-top:18px;flex-wrap:wrap}.acts .btn{flex:1}
+.err{color:#a3262b;font-size:13px;font-weight:700;margin-top:10px;min-height:16px}
+.bnav{display:none}
+@media(max-width:900px){
+ #shell{grid-template-columns:minmax(0,1fr)}
+ nav{display:none}
+ main{padding:16px 14px 90px}
+ .bnav{display:grid;grid-template-columns:repeat(3,1fr);position:fixed;left:0;right:0;bottom:0;background:var(--g);z-index:10;padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+ .bnav button{background:none;border:0;color:#fff;font-weight:800;font-size:13px;padding:12px 4px;border-radius:10px;opacity:.8;min-height:46px}
+ .bnav button.on{background:rgba(255,255,255,.16);opacity:1}
+ .tr{grid-template-columns:minmax(0,1fr) auto;gap:4px 10px}
+ .tr.h{display:none}
+ .tr .x{display:none}
+ .top h1{flex-basis:100%}
+ .date{min-width:0;flex:1;font-size:15px;line-height:1.15}
+}
+</style>
+</head>
+<body>
+<div id="shell">
+ <nav>
+  <div class="logo">foorBOSS Γήπεδο</div>
+  <div class="v" id="vn"></div>
+  <button data-t="cal" class="on">📅 Ημερολόγιο</button>
+  <button data-t="cli">👥 Πελάτες</button>
+  <button data-t="sum">📊 Σύνοψη</button>
+  <div class="sp"></div>
+  <small>Πρωτότυπο για δοκιμή. Τα δεδομένα μένουν μόνο σε αυτή τη συσκευή.</small>
+  <button class="rs" id="rs">↺ Επαναφορά δοκιμαστικών</button>
+ </nav>
+ <main id="m"></main>
+</div>
+<div class="bnav">
+ <button data-t="cal" class="on">📅 Ημερολόγιο</button>
+ <button data-t="cli">👥 Πελάτες</button>
+ <button data-t="sum">📊 Σύνοψη</button>
+</div>
+<div class="mo" id="mo"><div class="md" id="md"></div></div>
+<script>
+"use strict";
+const KEY="foorboss_venue";
+const H0=16,H1=24; // ώρες λειτουργίας 16:00–24:00
+const ISO=d=>{const z=n=>String(n).padStart(2,"0");return d.getFullYear()+"-"+z(d.getMonth()+1)+"-"+z(d.getDate())};
+const addDays=(s,n)=>{const d=new Date(s+"T12:00:00");d.setDate(d.getDate()+n);return ISO(d)};
+const DAYS=["Κυριακή","Δευτέρα","Τρίτη","Τετάρτη","Πέμπτη","Παρασκευή","Σάββατο"];
+const MON=["Ιαν","Φεβ","Μαρ","Απρ","Μάι","Ιουν","Ιουλ","Αύγ","Σεπ","Οκτ","Νοε","Δεκ"];
+const fmtD=s=>{const d=new Date(s+"T12:00:00");return DAYS[d.getDay()]+" "+d.getDate()+" "+MON[d.getMonth()]};
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const eur=n=>"€"+(Math.round(n*100)/100).toString().replace(".",",");
+let tab="cal",day=ISO(new Date());
+
+function seed(){
+ const t=ISO(new Date());
+ const P=[{id:"a",name:"Γήπεδο 1",price:50},{id:"b",name:"Γήπεδο 2",price:50},{id:"c",name:"Γήπεδο 3",price:60}];
+ const B=[];let id=1;
+ const add=(off,pitch,start,dur,name,phone,status,src)=>B.push({id:"b"+(id++),pitch,date:addDays(t,off),start,dur,name,phone,status,src,price:P.find(p=>p.id===pitch).price*dur});
+ add(-6,"a",19,1,"Νίκος Π.","99111222","paid","manual");add(-6,"b",20,1,"Μάριος Κ.","99333444","paid","manual");
+ add(-5,"a",20,1,"Ανδρέας Χ.","99555666","paid","manual");add(-4,"c",21,1,"Νίκος Π.","99111222","paid","manual");
+ add(-3,"b",19,1,"Γιώργος Σ.","99777888","noshow","manual");add(-3,"a",21,1,"Μάριος Κ.","99333444","paid","app");
+ add(-2,"c",20,1,"Ανδρέας Χ.","99555666","unpaid","manual");add(-1,"a",19,1,"Νίκος Π.","99111222","paid","manual");
+ add(-1,"b",21,1,"Παρέα Λεμεσού","99888000","paid","app");
+ add(0,"a",18,1,"Νίκος Π.","99111222","paid","manual");add(0,"a",20,1,"Μάριος Κ.","99333444","unpaid","manual");
+ add(0,"b",19,1,"Παρέα Λεμεσού","99888000","unpaid","app");add(0,"c",21,1,"Στέλιος Δ.","99222333","unpaid","manual");
+ add(1,"a",19,1,"Ανδρέας Χ.","99555666","unpaid","manual");add(1,"b",21,1,"Γιώργος Σ.","99777888","unpaid","app");
+ add(2,"c",20,1,"Νίκος Π.","99111222","unpaid","manual");
+ return {venue:"Γήπεδα Παράδειγμα, Στρόβολος",pitches:P,bookings:B,n:id};
+}
+let D;
+try{D=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!D||!D.bookings)D=seed();
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}};
+
+const find=(date,pitch,h)=>D.bookings.find(b=>b.date===date&&b.pitch===pitch&&h>=b.start&&h<b.start+b.dur);
+const isPast=(date,h)=>{const n=new Date(),t=ISO(n);return date<t||(date===t&&h<n.getHours())};
+const label=s=>({paid:"Πληρώθηκε",unpaid:"Απλήρωτο",noshow:"Δεν ήρθε"}[s]);
+
+function clients(){
+ const m={};
+ D.bookings.forEach(b=>{const k=b.phone||b.name;const c=m[k]||(m[k]={name:b.name,phone:b.phone,n:0,ns:0,un:0,spent:0,last:""});
+  c.n++;if(b.status==="noshow")c.ns++;if(b.status==="unpaid"&&b.date<ISO(new Date()))c.un++;if(b.status==="paid")c.spent+=b.price;if(b.date>c.last)c.last=b.date;});
+ return Object.values(m).sort((a,b)=>b.n-a.n);
+}
+
+function render(){
+ document.querySelectorAll("[data-t]").forEach(b=>b.classList.toggle("on",b.dataset.t===tab));
+ document.getElementById("vn").textContent=D.venue;
+ const m=document.getElementById("m");
+ if(tab==="cal")m.innerHTML=calView();
+ else if(tab==="cli")m.innerHTML=cliView();
+ else m.innerHTML=sumView();
+ bind();
+}
+
+function calView(){
+ const P=D.pitches,cols="56px repeat("+P.length+",minmax(150px,1fr))";
+ let g='<div class="grid" style="grid-template-columns:'+cols+'"><div class="hd" style="border-left:0"></div>';
+ P.forEach(p=>g+='<div class="hd">'+esc(p.name)+"<small>"+eur(p.price)+" / ώρα</small></div>");
+ for(let h=H0;h<H1;h++){
+  g+='<div class="hr">'+h+":00</div>";
+  P.forEach(p=>{
+   const b=D.bookings.find(x=>x.date===day&&x.pitch===p.id&&x.start===h);
+   const past=isPast(day,h);
+   g+='<div class="sl'+(past?" past":"")+'" data-p="'+p.id+'" data-h="'+h+'">';
+   if(b)g+='<div class="bk s-'+b.status+'" data-b="'+b.id+'" style="height:'+(b.dur*56-6)+'px">'+esc(b.name)+(b.src==="app"?'<span class="src">APP</span>':"")+"<small>"+label(b.status)+" · "+eur(b.price)+"</small></div>";
+   g+="</div>";
+  });
+ }
+ g+="</div>";
+ const today=ISO(new Date());
+ return '<div class="demo">Δοκιμαστικό ημερολόγιο με ψεύτικα στοιχεία. Πάτα σε κενή ώρα για νέα κράτηση, ή σε κράτηση για να τη διαχειριστείς.</div>'+
+ '<div class="top"><h1>Ημερολόγιο</h1><div class="sp"></div>'+
+ '<button class="btn gh ib" id="pv">‹</button><div class="date">'+fmtD(day)+(day===today?'<small style="display:block;color:var(--g2);font-size:12px">σήμερα</small>':"")+'</div><button class="btn gh ib" id="nx">›</button>'+
+ '<button class="btn gh" id="td">Σήμερα</button></div>'+
+ '<div class="cal">'+g+'</div>'+
+ '<div class="leg"><span><i style="background:#e4f6c8;border-color:#3f9d3a"></i>Πληρώθηκε</span><span><i style="background:#fff0c2;border-color:#f2b84b"></i>Απλήρωτο</span><span><i style="background:#fde4e4;border-color:#e5484d"></i>Δεν ήρθε</span><span><span class="src" style="margin:0">APP</span> ήρθε από την εφαρμογή foorBOSS</span></div>';
+}
+
+function cliView(q){
+ q=(q||"").toLowerCase();
+ const L=clients().filter(c=>!q||(c.name+" "+(c.phone||"")).toLowerCase().includes(q));
+ let h='<div class="top"><h1>Πελάτες</h1><div class="sp"></div></div>'+
+ '<div style="margin-bottom:14px"><input id="q" placeholder="Αναζήτηση με όνομα ή τηλέφωνο" value="'+esc(q)+'"></div>'+
+ '<div class="tbl"><div class="tr h"><div>Όνομα</div><div>Τηλέφωνο</div><div>Ματς</div><div>Έξοδα</div><div>Τελευταίο</div><div></div></div>';
+ L.forEach(c=>{
+  const tags=(c.ns?'<span class="tg r">'+c.ns+" απουσ.</span> ":"")+(c.un?'<span class="tg a">οφείλει</span>':"")+(c.n>=4&&!c.ns?'<span class="tg g">τακτικός</span>':"");
+  h+='<div class="tr"><div><b>'+esc(c.name)+"</b> "+tags+'</div><div>'+(c.phone?'<a href="tel:'+esc(c.phone)+'">'+esc(c.phone)+"</a>":'<span class="mut">–</span>')+
+  '</div><div class="x">'+c.n+'</div><div class="x">'+eur(c.spent)+'</div><div class="x mut">'+(c.last?fmtD(c.last):"")+'</div><div class="x">'+(c.phone?'<a href="https://wa.me/357'+esc(c.phone)+'" target="_blank" rel="noopener">WhatsApp</a>':"")+"</div></div>";
+ });
+ if(!L.length)h+='<div class="tr"><div class="mut">Κανένας πελάτης.</div></div>';
+ return h+"</div>";
+}
+
+function sumView(){
+ const t=ISO(new Date()),P=D.pitches,slots=P.length*(H1-H0);
+ const td=D.bookings.filter(b=>b.date===t);
+ const hrs=td.reduce((a,b)=>a+b.dur,0);
+ const exp=td.reduce((a,b)=>a+b.price,0),paid=td.filter(b=>b.status==="paid").reduce((a,b)=>a+b.price,0);
+ const fromApp=D.bookings.filter(b=>b.src==="app").length;
+ const debt=D.bookings.filter(b=>b.status==="unpaid"&&b.date<t);
+ const free=[];
+ for(let h=Math.max(H0,new Date().getHours()+1);h<H1;h++){const n=P.filter(p=>!find(t,p.id,h)).length;if(n)free.push([h,n]);}
+ let h='<div class="top"><h1>Σύνοψη σήμερα</h1></div><div class="cards">'+
+ '<div class="kp"><span>Κρατήσεις</span><b>'+td.length+'</b><small>'+Math.round(hrs/slots*100)+'% πληρότητα</small></div>'+
+ '<div class="kp"><span>Αναμενόμενα</span><b>'+eur(exp)+'</b><small>'+eur(paid)+' πληρώθηκαν</small></div>'+
+ '<div class="kp"><span>Απλήρωτα παλιά</span><b>'+eur(debt.reduce((a,b)=>a+b.price,0))+'</b><small>'+debt.length+(debt.length===1?' κράτηση':' κρατήσεις')+'</small></div>'+
+ '<div class="kp"><span>Από την εφαρμογή</span><b>'+fromApp+'</b><small>κρατήσεις συνολικά</small></div></div>'+
+ '<div class="box"><h2>Ελεύθερες ώρες απόψε</h2>';
+ if(free.length)free.forEach(f=>h+='<div class="ln"><span>'+f[0]+":00</span><em>"+f[1]+(f[1]===1?" γήπεδο ελεύθερο":" γήπεδα ελεύθερα")+"</em></div>");
+ else h+='<div class="ln"><em>Δεν έμεινε ελεύθερη ώρα.</em></div>';
+ h+='</div><div class="box"><h2>Σημερινές κρατήσεις</h2>';
+ td.sort((a,b)=>a.start-b.start).forEach(b=>h+='<div class="ln"><span>'+b.start+":00 · "+esc(b.name)+"</span><em>"+esc(D.pitches.find(p=>p.id===b.pitch).name)+" · "+label(b.status)+"</em></div>");
+ if(!td.length)h+='<div class="ln"><em>Καμία κράτηση σήμερα.</em></div>';
+ return h+"</div>";
+}
+
+function openModal(html){const mo=document.getElementById("mo");document.getElementById("md").innerHTML=html;mo.classList.add("on")}
+function closeModal(){document.getElementById("mo").classList.remove("on")}
+
+function newBooking(pitch,h){
+ const p=D.pitches.find(x=>x.id===pitch),maxDur=Math.min(3,H1-h);
+ let dur=1,opts="";for(let i=1;i<=maxDur;i++){if(i>1&&find(day,pitch,h+i-1))break;opts+='<button data-d="'+i+'"'+(i===1?' class="on"':"")+">"+i+(i===1?" ώρα":" ώρες")+"</button>"}
+ const dl=clients().map(c=>'<option value="'+esc(c.name)+'">').join("");
+ openModal('<h3>Νέα κράτηση</h3><div class="sub">'+esc(p.name)+" · "+fmtD(day)+" · "+h+":00</div>"+
+ '<label>Όνομα</label><input id="nm" list="cl" autocomplete="off" placeholder="π.χ. Νίκος Π."><datalist id="cl">'+dl+"</datalist>"+
+ '<label>Τηλέφωνο</label><input id="ph" type="tel" inputmode="tel" placeholder="99123456">'+
+ '<label>Διάρκεια</label><div class="seg" id="sg">'+opts+"</div>"+
+ '<div class="err" id="er"></div><div class="acts"><button class="btn gh" id="cn">Άκυρο</button><button class="btn dk" id="ok">Κράτηση</button></div>');
+ const nm=document.getElementById("nm"),ph=document.getElementById("ph");
+ nm.oninput=()=>{const c=clients().find(x=>x.name===nm.value);if(c&&c.phone&&!ph.value)ph.value=c.phone};
+ document.getElementById("sg").onclick=e=>{const b=e.target.closest("button");if(!b)return;dur=+b.dataset.d;[...document.querySelectorAll("#sg button")].forEach(x=>x.classList.toggle("on",x===b))};
+ document.getElementById("cn").onclick=closeModal;
+ document.getElementById("ok").onclick=()=>{
+  const name=nm.value.trim(),phone=ph.value.replace(/\s/g,"");
+  if(!name){document.getElementById("er").textContent="Γράψε ένα όνομα.";return}
+  if(phone&&!/^\+?\d{8,12}$/.test(phone)){document.getElementById("er").textContent="Το τηλέφωνο δεν φαίνεται σωστό.";return}
+  D.bookings.push({id:"b"+(D.n++),pitch,date:day,start:h,dur,name,phone,status:"unpaid",src:"manual",price:p.price*dur});
+  save();closeModal();render();
+ };
+ setTimeout(()=>nm.focus(),50);
+}
+
+function manage(id){
+ const b=D.bookings.find(x=>x.id===id);if(!b)return;
+ const p=D.pitches.find(x=>x.id===b.pitch);
+ openModal('<h3>'+esc(b.name)+"</h3><div class=\"sub\">"+esc(p.name)+" · "+fmtD(b.date)+" · "+b.start+":00–"+(b.start+b.dur)+":00 · "+eur(b.price)+(b.src==="app"?" · από την εφαρμογή":"")+"</div>"+
+ (b.phone?'<div style="margin-top:12px"><a href="tel:'+esc(b.phone)+'" class="btn gh" style="display:inline-block;text-decoration:none">📞 '+esc(b.phone)+'</a> <a href="https://wa.me/357'+esc(b.phone)+'" target="_blank" rel="noopener" class="btn gh" style="display:inline-block;text-decoration:none">WhatsApp</a></div>':"")+
+ '<label>Κατάσταση</label><div class="seg" id="sg">'+["paid","unpaid","noshow"].map(s=>'<button data-s="'+s+'"'+(b.status===s?' class="on"':"")+">"+label(s)+"</button>").join("")+"</div>"+
+ '<div class="acts"><button class="btn red" id="dl">Ακύρωση κράτησης</button><button class="btn dk" id="ok">Έτοιμο</button></div>');
+ document.getElementById("sg").onclick=e=>{const x=e.target.closest("button");if(!x)return;b.status=x.dataset.s;save();[...document.querySelectorAll("#sg button")].forEach(y=>y.classList.toggle("on",y===x))};
+ document.getElementById("ok").onclick=()=>{closeModal();render()};
+ document.getElementById("dl").onclick=()=>{if(confirm("Να ακυρωθεί η κράτηση;")){D.bookings=D.bookings.filter(x=>x.id!==id);save();closeModal();render()}};
+}
+
+function bind(){
+ const $=id=>document.getElementById(id);
+ if(tab==="cal"){
+  $("pv").onclick=()=>{day=addDays(day,-1);render()};
+  $("nx").onclick=()=>{day=addDays(day,1);render()};
+  $("td").onclick=()=>{day=ISO(new Date());render()};
+  document.querySelectorAll(".sl").forEach(s=>s.onclick=e=>{
+   const b=e.target.closest(".bk");if(b){manage(b.dataset.b);return}
+   if(s.classList.contains("past"))return;
+   newBooking(s.dataset.p,+s.dataset.h);
+  });
+ }
+ if(tab==="cli"){const q=$("q");q.oninput=()=>{const v=q.value,pos=q.selectionStart;document.getElementById("m").innerHTML=cliView(v);bind();const n=$("q");n.focus();n.setSelectionRange(pos,pos)}}
+}
+document.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{tab=b.dataset.t;render();scrollTo(0,0)});
+document.getElementById("rs").onclick=()=>{if(confirm("Να γυρίσουν τα δοκιμαστικά δεδομένα όπως ήταν;")){D=seed();save();render()}};
+document.getElementById("mo").onclick=e=>{if(e.target.id==="mo")closeModal()};
+render();
+</script>
+</body>
+</html>
